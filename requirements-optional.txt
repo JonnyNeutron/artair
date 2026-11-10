@@ -1,0 +1,6 @@
+# Artair runs with nothing installed. Each of these switches on one thing.
+pywebview      # its own window instead of a browser tab
+pillow         # drawing vector .mbtiles maps
+bleak          # Bluetooth: Meshtastic, MeshCore and the UV-Pro
+rns            # Reticulum
+lxmf           # Reticulum messaging (Sideband, NomadNet, MeshChat)

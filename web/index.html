@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artair</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="ribbon">
+    <div id="brand">
+      <svg class="mark" viewBox="0 0 46 30" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="1"
+           stroke-linecap="round" stroke-linejoin="round" opacity=".62">
+          <path d="M3 7 L12 11.5 L22 15 L33 11 L43 6"/>
+          <path d="M22 15 L23 4"/>
+          <path d="M22 15 L20 27"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="3" cy="7" r="1.3"/>
+          <circle cx="12" cy="11.5" r="1.3"/>
+          <circle cx="33" cy="11" r="1.3"/>
+          <circle cx="43" cy="6" r="1.3"/>
+          <circle cx="23" cy="4" r="1.6"/>
+          <circle cx="20" cy="27" r="1.3"/>
+          <circle cx="22" cy="15" r="3"/>
+        </g>
+        <circle cx="22" cy="15" r="6" fill="none" stroke="currentColor"
+                stroke-width=".8" opacity=".3"/>
+      </svg>
+      <div class="names">
+        <span class="wordmark">Artair</span>
+        <span id="clock"></span>
+      </div>
+    </div>
+    <div id="hud"></div>
+    <p id="headline">Waiting for the first packet.</p>
+    <span id="mapsrc"></span>
+    <div id="sources"></div>
+    <button id="alert-strip" hidden></button>
+  </header>
+
+  <aside id="side">
+    <nav id="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-pane="nodes">Nodes</button>
+      <button role="tab" aria-selected="false" data-pane="links">Links</button>
+      <button role="tab" aria-selected="false" data-pane="messages">Chat</button>
+      <button role="tab" aria-selected="false" data-pane="aprs">APRS</button>
+      <button role="tab" aria-selected="false" data-pane="packets">Packets</button>
+      <button role="tab" aria-selected="false" data-pane="radio">Radio</button>
+      <button role="tab" aria-selected="false" data-pane="mail">Mail<span class="count" id="mail-count"></span></button>
+      <button role="tab" aria-selected="false" data-pane="notes">Notes</button>
+    </nav>
+
+    <div class="pane on" id="nodes" role="tabpanel"></div>
+    <div class="pane" id="links" role="tabpanel"></div>
+
+    <div class="pane" id="messages" role="tabpanel">
+      <div class="pane-head">
+        <select id="chat-peer" title="Who this goes to"></select>
+        <span id="chat-note"></span>
+      </div>
+      <div id="msg-list"></div>
+      <form id="compose" autocomplete="off">
+        <input id="msg-text" placeholder="Message the mesh" maxlength="200">
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+
+    <div class="pane" id="aprs" role="tabpanel">
+      <div class="pane-head">
+        <button class="seg on" data-aprs="stations">Stations</button>
+        <button class="seg" data-aprs="messages">Messages</button>
+      </div>
+      <div id="aprs-body"></div>
+      <form id="aprs-compose" autocomplete="off">
+        <input id="aprs-to" placeholder="CALL-SSID" maxlength="9" size="9">
+        <input id="aprs-text" placeholder="APRS message" maxlength="67">
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+
+    <div class="pane" id="radio" role="tabpanel">
+      <div id="radio-body"></div>
+    </div>
+
+    <div class="pane" id="mail" role="tabpanel">
+      <div class="pane-head">
+        <button class="seg on" data-box="in">Inbox</button>
+        <button class="seg" data-box="out">Outbox</button>
+        <button class="seg" data-box="sent">Sent</button>
+        <span class="spacer"></span>
+        <button class="seg" id="mail-new">Write</button>
+      </div>
+      <div id="mail-body"></div>
+      <div id="mail-session">
+        <span id="mail-via-box"></span>
+        <button class="btn" id="mail-connect" title="Sends your outbox and picks up new mail">Connect</button>
+        <span id="mail-note"></span>
+      </div>
+    </div>
+
+    <div class="pane" id="notes" role="tabpanel">
+      <div class="pane-head">
+        <span id="notes-title">Notes on this laptop</span>
+        <span class="spacer"></span>
+        <button class="seg" id="note-new">New note</button>
+      </div>
+      <div id="notes-body"></div>
+    </div>
+
+    <div class="pane" id="packets" role="tabpanel">
+      <div class="pane-head">
+        <select id="pkt-filter">
+          <option value="">every frame</option>
+          <option value="position">positions</option>
+          <option value="message">messages</option>
+          <option value="status">status</option>
+          <option value="raw">undecoded</option>
+          <option value="meshcore">MeshCore</option>
+          <option value="js8">JS8</option>
+          <option value="alert">weather alerts</option>
+        </select>
+        <span id="pkt-note"></span>
+      </div>
+      <div id="pkt-list"></div>
+    </div>
+  </aside>
+
+  <div id="stage">
+  <div id="map"></div>
+  
+    <div id="detail">
+      <button class="close" title="Close">&times;</button>
+      <h3 id="d-name"></h3>
+      <p class="sub" id="d-sub"></p>
+      <p id="d-why"></p>
+      <dl id="d-facts"></dl>
+      <canvas id="spark" width="520" height="92"></canvas>
+      <div id="spark-label"></div>
+      <div id="d-actions"></div>
+    </div>
+  
+    <div id="help" role="dialog" aria-label="Quick reference">
+      <button class="close" title="Close">&times;</button>
+      <h3>Quick reference</h3>
+      <nav class="help-toc">
+        <a href="#h-screen">The screen</a>
+        <a href="#h-map">Map symbols</a>
+        <a href="#h-tabs">Tabs</a>
+        <a href="#h-gear">Connect your gear</a>
+        <a href="#h-fix">When something is wrong</a>
+      </nav>
+  
+      <h4 id="h-screen">The screen</h4>
+      <dl class="help-dl">
+        <dt>Tiles, top left</dt><dd>Nodes you have a live path to, nodes with no
+          live path, live links, and nodes at risk of being cut off.</dd>
+        <dt>Top sentence</dt><dd>Who you heard last and how long ago. It turns red
+          when one node is the only path to others.</dd>
+        <dt>Chips under the header</dt><dd>One per attached port. A cyan dot is up, amber
+          is connecting, red is down and says why.</dd>
+        <dt>Red or amber strip</dt><dd>A weather warning (red) or watch (amber)
+          for your counties, decoded off NOAA Weather Radio. Click it for
+          details. It only appears while one is active.</dd>
+        <dt>Panel on the right</dt><dd>Click any node, link, station or sensor
+          for its details and history.</dd>
+        <dt>Buttons at the bottom</dt><dd>The first button cycles <b>Dark</b>,
+          <b>Day</b> (solid and high contrast for direct sun) and red <b>Night
+          vision</b>, which keeps your eyes dark adapted. <b>Topo</b> swaps the base map. <b>Offline</b>
+          stops all map downloads. <b>Cache this area</b> saves the visible map
+          when the tile source allows it. <b>Report</b> saves a one-file after
+          action report.</dd>
+      </dl>
+  
+      <h4 id="h-map">Map symbols</h4>
+    <p class="help-note">Color means one thing everywhere: the chance a message
+      from you gets to that node right now. Shape says which network it is on.
+      A pin pulses when that node has just spoken and turns dashed after an hour
+      of silence. Click any node for the number and what it is based on.</p>
+      <ul class="legend">
+        <li><i class="lg swatch r-likely"></i>Likely, 80% or better</li>
+        <li><i class="lg swatch r-probable"></i>Probable, 60 to 80%</li>
+        <li><i class="lg swatch r-doubtful"></i>Doubtful, 30 to 60%</li>
+        <li><i class="lg swatch r-unlikely"></i>Unlikely, under 30%</li>
+        <li><i class="lg swatch r-unknown"></i>No current data (not heard in a day)</li>
+        <li><i class="lg circle"></i>Meshtastic node</li>
+        <li><i class="lg square"></i>MeshCore node or repeater</li>
+        <li><i class="lg cut"></i>Reticulum peer</li>
+        <li><i class="lg leaf"></i>JS8 station, placed at its grid square, so approximate</li>
+        <li><i class="lg tak"></i>ATAK, WinTAK or iTAK user</li>
+        <li><i class="lg diamond"></i>APRS station</li>
+        <li><i class="lg thick"></i>This laptop (thicker ring)</li>
+        <li><span class="lgline dashed"></span>Dashed line: learned from a relay, neighbor report or HF</li>
+      </ul>
+  
+      <h4 id="h-tabs">Tabs</h4>
+      <p class="help-note">A tab only appears when something that feeds it is attached.</p>
+      <dl class="help-dl">
+        <dt>Nodes</dt><dd>Everything on your meshes, plus folded groups for HF
+          stations and wireless sensors. Pin your own sensors with the Pin
+          button under "others nearby".</dd>
+        <dt>Links</dt><dd>Every path Artair has measured and its health.</dd>
+        <dt>Chat</dt><dd>One channel per network and direct messages to anyone.
+          Replies go out on the network the other person is on.
+          <i>sending</i>, <i>delivered</i> and <i>failed</i> come from the
+          network itself. JS8 messages say <i>sent</i> because JS8 has no
+          receipts.</dd>
+        <dt>APRS</dt><dd>Stations heard and APRS messages. Needs a callsign to
+          transmit.</dd>
+        <dt>Packets</dt><dd>Every frame heard, decoded or not. The filter
+          narrows it to one kind. This is where to look when something is not
+          decoding.</dd>
+        <dt>Radio</dt><dd>Frequency, mode and transmit for a CAT rig such as the
+          uSDX, with presets for HF APRS, JS8 and FT8.</dd>
+        <dt>Mail</dt><dd>Winlink through Pat. Write puts a message in the
+          outbox; Connect sends it and picks up new mail.</dd>
+        <dt>Notes</dt><dd>Always there. Write anything down; it saves as you
+          type and stays on this laptop. <b>Insert time</b> starts a log line
+          with the time, and notes are included in the Report.</dd>
+      </dl>
+  
+      <h4 id="h-gear">Connect your gear</h4>
+      <p class="help-note">Put these in <b>my-setup.txt</b> next to Artair, one per
+        line, and reopen it from the desktop icon. On a command line they go after
+        <code>--source</code>. Rows you already have attached are marked.</p>
+      <table class="help-gear">
+        <tr data-scheme="usb"><td>Meshtastic on USB, any COM port</td><td><code>usb</code></td></tr>
+        <tr data-scheme="serial"><td>Meshtastic on one COM port</td><td><code>--source COM3</code></td></tr>
+        <tr data-scheme="tcp"><td>Meshtastic on wifi</td><td><code>--source tcp:192.168.1.50</code></td></tr>
+        <tr data-scheme="meshcore"><td>MeshCore companion on USB</td><td><code>--source meshcore:COM4</code></td></tr>
+        <tr data-scheme="meshcore-ble"><td>MeshCore over Bluetooth</td><td><code>--source meshcore-ble:ADDRESS</code></td></tr>
+        <tr data-scheme="rns"><td>Reticulum (Sideband, MeshChat)</td><td><code>--source rns</code></td></tr>
+        <tr data-scheme="aprs-sdr"><td>APRS from an RTL-SDR</td><td><code>aprs-sdr:144.39,gain=40</code></td></tr>
+        <tr data-scheme="kiss-tcp"><td>APRS through your own Direwolf</td><td><code>--source kiss-tcp:127.0.0.1:8001</code></td></tr>
+        <tr data-scheme="usdx"><td>uSDX or Kenwood CAT rig</td><td><code>--source usdx:COM5@38400</code></td></tr>
+        <tr data-scheme="rigctl"><td>Rig shared through rigctld</td><td><code>--source rigctl:127.0.0.1:4532</code></td></tr>
+        <tr data-scheme="js8call"><td>JS8Call</td><td><code>--source js8call,group=@YOURGROUP</code></td></tr>
+        <tr data-scheme="tak"><td>ATAK, WinTAK, iTAK</td><td><code>--source tak,relay=meshtastic</code></td></tr>
+        <tr data-scheme="pat"><td>Winlink through Pat</td><td><code>--source pat</code> after <code>pat http</code></td></tr>
+        <tr data-scheme="noaa"><td>NOAA weather alerts (SDR)</td><td><code>--source noaa:162.550,same=048299</code></td></tr>
+        <tr data-scheme="rtl433"><td>Wireless sensors (SDR)</td><td><code>--source rtl433,dev=1</code></td></tr>
+        <tr data-scheme="adsb"><td>Aircraft from dump1090</td><td><code>--source adsb:127.0.0.1</code></td></tr>
+      </table>
+      <p class="help-note">Add <code>--callsign YOURCALL</code> before anything
+        will transmit on amateur frequencies. Try any of it with no hardware:
+        <code>demo</code>, <code>demo-meshcore</code>, <code>demo-js8</code>,
+        <code>demo-noaa</code>, <code>demo-sensors</code>, <code>demo-pat</code>,
+        <code>demo-rf</code>.</p>
+  
+      <h4 id="h-fix">When something is wrong</h4>
+      <dl class="help-dl">
+        <dt>The icon does nothing</dt><dd>Read <code>artair.log</code> in the data
+          folder; it holds what the last start said. A typo in my-setup.txt shows
+          up there.</dd>
+        <dt>A chip is red</dt><dd>Its text says why. Artair keeps retrying on
+          its own, so unplugging and replugging is fine.</dd>
+        <dt>"SDR dongle is busy"</dt><dd>One dongle can only listen to one
+          frequency. Give each SDR port its own with <code>dev=0</code>,
+          <code>dev=1</code> and so on.</dd>
+        <dt>Nothing from the SDR</dt><dd>Check the gain: <code>gain=40</code> is a
+          good start, and 0 kills decoding.</dd>
+        <dt>Serial port will not open</dt><dd>Another program has it, often the
+          phone app, JS8Call or Direwolf. Close it, or share the rig through
+          rigctld.</dd>
+        <dt>MeshCore node not found</dt><dd>It must run companion firmware, and
+          only one app can be connected to it at a time.</dd>
+        <dt>Reticulum says install</dt><dd><code>pip install rns lxmf</code></dd>
+        <dt>Mail says Pat is not answering</dt><dd>Start it with
+          <code>pat http</code>, then wait a few seconds.</dd>
+        <dt>JS8Call chip is red</dt><dd>In JS8Call, Settings, Reporting: turn on
+          the TCP Server API and Accept TCP Requests. Port 2442.</dd>
+        <dt>No weather strip during a storm</dt><dd>The strip only shows alerts
+          for the counties in <code>same=</code>. Check Packets, filtered to
+          weather alerts, to see everything the transmitter sent.</dd>
+        <dt>Map is blank</dt><dd>You are offline with nothing cached. Use an
+          .mbtiles file next to Artair for maps with no internet.</dd>
+      </dl>
+    </div>
+  
+    <div id="job"><span id="job-text"></span><div class="bar"><i id="job-bar"></i></div></div>
+  
+    <div id="controls">
+      <button class="btn" id="mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><span>Day</span></button>
+      <button class="btn" id="layer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg><span>Topo</span></button>
+      <span class="sep"></span>
+      <button class="btn" id="offline" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 4.2-2.5M14.8 10.4A10 10 0 0 1 19 12.9"/><path d="M12 20h.01"/></svg><span>Offline</span></button>
+      <button class="btn" id="cache"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Cache area</span></button>
+      <a class="btn" id="report" href="/api/report.html?hours=12"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg><span>Report</span></a>
+      <span class="sep"></span>
+      <button class="btn" id="help-btn" title="Quick reference" aria-label="Quick reference"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg></button>
+    </div>
+  </div>
+
+</div>
+<script src="/vendor/leaflet.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

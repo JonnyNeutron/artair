@@ -1,0 +1,23 @@
+# Your data. Never commit it: it holds node positions and message history.
+data/
+livedata/
+demodata/
+*.db
+*.db-journal
+
+# Maps are large and usually licensed; keep them out of the repo.
+*.mbtiles
+maps/*
+!maps/README.txt
+
+# Build output
+build/
+dist/
+__pycache__/
+*.pyc
+*.tgz
+.venv/
+venv/
+
+# Your own setup file; my-setup.example.txt is the template.
+my-setup.txt

@@ -1,0 +1,41 @@
+# Artair setup. The desktop icon reads this file.
+# One line per piece of gear. A # at the start turns a line off.
+# Save, then close Artair and open it again from the icon.
+# The ? button in Artair lists every option.
+
+# A Meshtastic node on whatever USB port Windows gives it.
+usb
+
+# APRS off the air with an RTL-SDR. Artair runs rtl_fm and Direwolf itself.
+# aprs-sdr:144.39,gain=40,dev=0
+
+# Reticulum, using your normal Reticulum setup. name= is what others see.
+# rns,name=Artair
+
+# A MeshCore companion node. Use its COM port.
+# meshcore:COM4
+
+# JS8Call, with Settings > Reporting > TCP Server API turned on.
+# js8call,group=@ALLCALL
+
+# ATAK, WinTAK and iTAK phones on the same network. relay= mirrors All Chat
+# with that mesh channel; friendly= names show blue on the phones.
+# tak,relay=meshtastic,friendly=MAG
+
+# Winlink, with "pat http" running.
+# pat
+
+# NOAA weather alerts. Needs its own SDR dongle; your counties after same=.
+# noaa:162.550,same=048299,dev=1
+
+# Wireless weather stations and sensors. Also wants its own dongle.
+# rtl433,dev=1
+
+# uSDX or other Kenwood CAT rig.
+# usdx:COM7@38400
+
+# Your amateur callsign. Nothing transmits on ham bands without it.
+# --callsign N0CALL-9
+
+# Keep the database and map cache somewhere other than the data folder.
+# --data D:\artair-data
