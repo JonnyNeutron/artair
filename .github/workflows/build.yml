@@ -18,9 +18,14 @@ jobs:
   test:
     strategy:
       fail-fast: false
+      # The oldest Python Artair supports is tested where the runners still
+      # carry it: GitHub's Linux images dropped 3.9 when it reached end of life.
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ['3.9', '3.13']
+        include:
+          - {os: windows-latest, python: '3.9'}
+          - {os: windows-latest, python: '3.13'}
+          - {os: ubuntu-latest, python: '3.10'}
+          - {os: ubuntu-latest, python: '3.13'}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

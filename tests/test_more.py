@@ -257,7 +257,11 @@ class Winlink(unittest.TestCase):
             src = winlink.WinlinkSource("mail", st,
                                         winlink.PatClient("http://127.0.0.1:9"), "pat")
             src.start()
-            time.sleep(1.5)
+            # Windows takes about two seconds to refuse a connection to a
+            # closed port; Linux refuses at once.
+            deadline = time.time() + 10
+            while time.time() < deadline and src.status != "down":
+                time.sleep(0.1)
             self.assertEqual(src.status, "down")
             self.assertIn("pat http", src.error)
         finally:
