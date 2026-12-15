@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: first public release
+## 0.1.0 (2026-12-15): first public release
 
 ### New
 - **Quick start guide.** `QUICKSTART.md`, from download to a working map,
